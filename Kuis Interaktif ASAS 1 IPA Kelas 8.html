@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kuis ASAS 1 IPA Kelas 8 (2026/2027)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    body { font-family: 'Inter', sans-serif; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; color: #000000 !important; }
+      .card-soal { break-inside: avoid; border: 1px solid #cbd5e1 !important; box-shadow: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased min-h-screen">
+
+  <!-- Header & Navigasi Kontrol -->
+  <header class="bg-indigo-700 text-white shadow-lg sticky top-0 z-30 no-print">
+    <div class="max-w-5xl mx-auto px-4 py-3.5 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div>
+        <h1 class="text-base sm:text-lg font-bold tracking-tight">ASAS 1 IPA Kelas 8 (2026/2027)</h1>
+        <p class="text-xs text-indigo-200">Klik pilihan A, B, C, atau D langsung untuk menjawab & melihat pembahasan</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <select id="filterMateri" class="bg-indigo-800 text-white text-xs sm:text-sm rounded-lg px-3 py-2 border border-indigo-500 focus:outline-none">
+          <option value="ALL">Semua Bab (40 Soal)</option>
+          <option value="Bab 1">Bab 1: Sel & Mikroskop (1–12)</option>
+          <option value="Bab 2">Bab 2: Tubuh Manusia (13–28)</option>
+          <option value="Bab 3">Bab 3: Usaha, Daya & Energi (29–35)</option>
+          <option value="Bab 4">Bab 4: Pesawat Sederhana (36–40)</option>
+        </select>
+        <button id="toggleKunciBtn" type="button" class="bg-emerald-500 hover:bg-emerald-600 text-white text-xs sm:text-sm font-semibold px-3 py-2 rounded-lg transition shadow">
+          Tampilkan Semua Kunci
+        </button>
+        <button id="resetBtn" type="button" class="bg-rose-500 hover:bg-rose-600 text-white text-xs sm:text-sm font-semibold px-3 py-2 rounded-lg transition shadow">
+          Reset
+        </button>
+        <button type="button" onclick="window.print()" class="bg-white text-indigo-700 hover:bg-indigo-50 text-xs sm:text-sm font-semibold px-3 py-2 rounded-lg transition shadow">
+          Cetak
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Konten Utama -->
+  <main class="max-w-5xl mx-auto px-4 py-6">
+    <!-- Kartu Informasi & Skor -->
+    <div class="bg-white border border-slate-200 rounded-2xl p-5 mb-6 shadow-sm">
+      <div class="text-center">
+        <h2 class="text-base sm:text-lg font-bold uppercase text-slate-900">Asesmen Sumatif Akhir Semester (ASAS) Ganjil</h2>
+        <p class="text-xs sm:text-sm font-medium text-slate-600">Ilmu Pengetahuan Alam (IPA) • Kelas VIII • Tahun Ajaran 2026/2027</p>
+      </div>
+      <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap justify-between items-center gap-3 text-xs sm:text-sm">
+        <span class="text-slate-600 font-medium">Total: 40 Soal Pilihan Ganda</span>
+        <div id="skorBadge" class="font-bold text-indigo-700 bg-indigo-50 px-4 py-1.5 rounded-full border border-indigo-200 no-print">
+          Terjawab: 0/40 • Benar: 0 • Nilai: 0
+        </div>
+        <span class="text-slate-600 font-medium">Waktu: 120 Menit</span>
+      </div>
+    </div>
+
+    <!-- Wadah Daftar Soal -->
+    <div id="soalContainer" class="space-y-5"></div>
+  </main>
+
+  <script>
+    // Data 40 Soal Lengkap Sesuai Kisi-Kisi ASAS 1 IPA Kelas 8
+    const bankSoal = [
+      {
+        no: 1,
+        bab: "Bab 1",
+        indikator: "Sel sebagai unit terkecil penyusun struktur dan fungsi makhluk hidup",
+        pertanyaan: "Sel disebut sebagai unit struktural dan fungsional terkecil dari makhluk hidup karena ....",
+        opsi: {
+          A: "sel hanya dapat dilihat menggunakan mikroskop elektron",
+          B: "sel menyusun tubuh makhluk hidup dan di dalamnya berlangsung aktivitas kehidupan",
+          C: "semua sel makhluk hidup memiliki bentuk dan ukuran yang identik",
+          D: "sel tidak dapat membelah diri untuk membentuk jaringan baru"
+        },
+        kunci: "B",
+        pembahasan: "Secara struktural sel menyusun tubuh makhluk hidup, dan secara fungsional di dalam sel berlangsung proses metabolisme kehidupan."
+      },
+      {
+        no: 2,
+        bab: "Bab 1",
+        indikator: "Nama organel-organel di dalam sel hewan dan fungsinya (beserta bentuk organelnya)",
+        pertanyaan: "Organel sel hewan yang berbentuk oval memanjang, bermembran ganda dengan membran dalam berlekuk-lekuk (krista), dan berfungsi sebagai tempat respirasi sel penghasil energi (ATP) adalah ....",
+        opsi: {
+          A: "Badan Golgi",
+          B: "Retikulum Endoplasma",
+          C: "Mitokondria",
+          D: "Lisosom"
+        },
+        kunci: "C",
+        pembahasan: "Mitokondria memiliki membran ganda berlekuk (krista) dan berfungsi sebagai pusat respirasi seluler penghasil energi."
+      },
+      {
+        no: 3,
+        bab: "Bab 1",
+        indikator: "Nama organel-organel di dalam sel tumbuhan dan fungsinya (beserta bentuk organelnya)",
+        pertanyaan: "Pada sel tumbuhan terdapat organel berbentuk lensa bikonveks yang mengandung pigmen hijau daun dan berperan menangkap energi cahaya untuk fotosintesis. Organel tersebut adalah ....",
+        opsi: {
+          A: "Kloroplas",
+          B: "Vakuola sentral",
+          C: "Sentrosom",
+          D: "Ribosom"
+        },
+        kunci: "A",
+        pembahasan: "Kloroplas adalah plastida berbentuk lensa yang mengandung klorofil untuk melangsungkan fotosintesis."
+      },
+      {
+        no: 4,
+        bab: "Bab 1",
+        indikator: "Perbedaan struktur sel tumbuhan dan sel hewan",
+        pertanyaan: "Pasangan organel yang hanya dimiliki oleh sel tumbuhan tetapi tidak dimiliki oleh sel hewan adalah ....",
+        opsi: {
+          A: "membran sel dan nukleus",
+          B: "dinding sel dan plastida (kloroplas)",
+          C: "mitokondria dan ribosom",
+          D: "lisosom dan sentriol"
+        },
+        kunci: "B",
+        pembahasan: "Dinding sel dan plastida (kloroplas) hanya ditemukan pada sel tumbuhan, sedangkan lisosom dan sentriol umumnya khas pada sel hewan."
+      },
+      {
+        no: 5,
+        bab: "Bab 1",
+        indikator: "Bagian-bagian mikroskop cahaya beserta fungsinya",
+        pertanyaan: "Bagian mikroskop cahaya yang berfungsi mengatur banyak sedikitnya cahaya yang masuk menuju kondensor dan preparat adalah ....",
+        opsi: {
+          A: "Revolver",
+          B: "Diafragma",
+          C: "Makrometer",
+          D: "Tabung mikroskop"
+        },
+        kunci: "B",
+        pembahasan: "Diafragma berfungsi mengatur bukaan lubang cahaya sehingga intensitas cahaya yang mengenai preparat sesuai."
+      },
+      {
+        no: 6,
+        bab: "Bab 1",
+        indikator: "Prosedur penggunaan mikroskop cahaya (Langkah-langkah memfokuskan bayangan)",
+        pertanyaan: "Saat mengamati preparat menggunakan mikroskop cahaya, setelah meletakkan preparat di meja benda dan mengatur cahaya, langkah tepat untuk memfokuskan bayangan secara kasar adalah memutar ....",
+        opsi: {
+          A: "mikrometer sambil mata melihat melalui lensa okuler",
+          B: "makrometer secara perlahan hingga bayangan mulai tampak",
+          C: "revolver ke perbesaran 100x secara langsung",
+          D: "diafragma hingga cahaya tertutup sepenuhnya"
+        },
+        kunci: "B",
+        pembahasan: "Pemfokusan awal selalu dimulai pada perbesaran lemah dengan memutar makrometer (pemutar kasar) secara perlahan, lalu diperjelas dengan mikrometer."
+      },
+      {
+        no: 7,
+        bab: "Bab 1",
+        indikator: "Menghitung perbesaran total mikroskop cahaya dari perbesaran lensa okuler dan objektif",
+        pertanyaan: "Seorang siswa mengamati jaringan daun menggunakan mikroskop dengan lensa okuler 10x dan lensa objektif 40x. Perbesaran total bayangan yang diamati siswa tersebut adalah ....",
+        opsi: {
+          A: "50 kali",
+          B: "140 kali",
+          C: "400 kali",
+          D: "4.000 kali"
+        },
+        kunci: "C",
+        pembahasan: "Perbesaran total = Perbesaran lensa okuler × Perbesaran lensa objektif = 10 × 40 = 400 kali."
+      },
+      {
+        no: 8,
+        bab: "Bab 1",
+        indikator: "Keunggulan dan kekurangan mikroskop cahaya",
+        pertanyaan: "Salah satu keunggulan mikroskop cahaya dibandingkan mikroskop elektron adalah ....",
+        opsi: {
+          A: "mampu memperbesar objek hingga jutaan kali",
+          B: "dapat digunakan untuk mengamati sel atau mikroorganisme yang masih hidup",
+          C: "menghasilkan gambar 3 dimensi organel dalam sel secara rinci",
+          D: "tidak memerlukan sumber cahaya atau listrik sama sekali"
+        },
+        kunci: "B",
+        pembahasan: "Mikroskop cahaya dapat mengamati spesimen/sel yang masih hidup dan berwarna alami, meskipun perbesaran maksimalnya terbatas sekitar 1.000x."
+      },
+      {
+        no: 9,
+        bab: "Bab 1",
+        indikator: "Fungsi sel darah merah, putih, dan trombosit, berdasarkan bentuk dan ciri-cirinya",
+        pertanyaan: "Sel darah manusia yang memiliki bentuk bikonkaf (cekung di kedua sisi) dan tidak memiliki inti sel saat dewasa agar mampu mengikat oksigen secara maksimal adalah ....",
+        opsi: {
+          A: "Eritrosit (sel darah merah)",
+          B: "Leukosit (sel darah putih)",
+          C: "Trombosit (keping darah)",
+          D: "Limfosit"
+        },
+        kunci: "A",
+        pembahasan: "Eritrosit berbentuk bikonkaf dan tidak berinti sehingga luas permukaannya besar untuk menampung hemoglobin pengikat oksigen."
+      },
+      {
+        no: 10,
+        bab: "Bab 1",
+        indikator: "Spesialisasi sel di daun dan akar tumbuhan",
+        pertanyaan: "Sel rambut akar pada tumbuhan mengalami spesialisasi berupa pemanjangan dinding sel epidermis. Tujuan utama spesialisasi tersebut adalah ....",
+        opsi: {
+          A: "melindungi akar dari serangan serangga tanah",
+          B: "memperluas bidang penyerapan air dan garam mineral dari dalam tanah",
+          C: "menyimpan cadangan makanan hasil fotosintesis",
+          D: "melakukan pertukaran gas oksigen dan karbon dioksida"
+        },
+        kunci: "B",
+        pembahasan: "Rambut akar memperluas permukaan kontak antara akar dan partikel tanah sehingga penyerapan air dan mineral jauh lebih optimal."
+      },
+      {
+        no: 11,
+        bab: "Bab 1",
+        indikator: "Urutan tingkat organisasi kehidupan dari sederhana hingga kompleks",
+        pertanyaan: "Urutan tingkatan organisasi kehidupan dari yang paling sederhana hingga paling kompleks adalah ....",
+        opsi: {
+          A: "Sel → Organ → Jaringan → Sistem organ → Organisme",
+          B: "Sel → Jaringan → Organ → Sistem organ → Organisme",
+          C: "Jaringan → Sel → Organ → Sistem organ → Organisme",
+          D: "Sel → Jaringan → Sistem organ → Organ → Organisme"
+        },
+        kunci: "B",
+        pembahasan: "Urutan hierarki kehidupan yang benar: Sel → Jaringan → Organ → Sistem Organ → Organisme."
+      },
+      {
+        no: 12,
+        bab: "Bab 1",
+        indikator: "Prinsip diferensiasi sel punca untuk pengobatan",
+        pertanyaan: "Sel punca (stem cell) banyak dimanfaatkan dalam dunia medis untuk terapi pengobatan karena memiliki kemampuan ....",
+        opsi: {
+          A: "menghancurkan seluruh sel kanker secara langsung tanpa obat",
+          B: "membelah diri dan berdiferensiasi menjadi berbagai jenis sel khusus yang rusak",
+          C: "menghentikan proses penuaan pada seluruh organ tubuh",
+          D: "menggantikan fungsi antibodi dalam melawan virus"
+        },
+        kunci: "B",
+        pembahasan: "Sel punca bersifat belum terspesialisasi sehingga mampu memperbarui diri dan berdiferensiasi menjadi sel spesifik untuk mengganti jaringan yang rusak."
+      },
+      {
+        no: 13,
+        bab: "Bab 2",
+        indikator: "Membaca hasil uji Biuret, Benedict, iodin, dan kertas cokelat untuk mengidentifikasi zat makanan",
+        pertanyaan: "Hasil uji makanan pada ekstrak bahan X menunjukkan data sebagai berikut:\n1) Ditetesi larutan Lugol (Iodin): berubah menjadi biru kehitaman.\n2) Ditetesi reagen Biuret: berubah menjadi warna ungu.\n3) Ditetesi reagen Benedict dan dipanaskan: tetap berwarna biru.\nBerdasarkan data tersebut, bahan makanan X mengandung ....",
+        opsi: {
+          A: "amilum dan glukosa",
+          B: "amilum dan protein",
+          C: "protein dan glukosa",
+          D: "lemak dan protein"
+        },
+        kunci: "B",
+        pembahasan: "Lugol → biru kehitaman (positif amilum). Biuret → ungu (positif protein). Benedict tetap biru (negatif glukosa)."
+      },
+      {
+        no: 14,
+        bab: "Bab 2",
+        indikator: "Fungsi organ pencernaan",
+        pertanyaan: "Organ pencernaan yang berfungsi menyerap kembali air dan garam mineral dari sisa pencernaan serta membusukkan sisa makanan dengan bantuan bakteri Escherichia coli adalah ....",
+        opsi: {
+          A: "Lambung",
+          B: "Usus halus (ileum)",
+          C: "Usus besar (kolon)",
+          D: "Kerongkongan"
+        },
+        kunci: "C",
+        pembahasan: "Usus besar (kolon) mengatur kadar air pada feses dan menjadi tempat pembusukan sisa makanan oleh bakteri E. coli."
+      },
+      {
+        no: 15,
+        bab: "Bab 2",
+        indikator: "Menghitung total energi dari beberapa bahan makanan berdasarkan data kalori",
+        pertanyaan: "Dalam menu makan siang terdapat 150 gram nasi (175 kkal/100 g), 100 gram dada ayam panggang (165 kkal/100 g), dan 1 gelas jus jeruk (110 kkal). Total energi yang diperoleh dari menu tersebut adalah ....",
+        opsi: {
+          A: "450 kkal",
+          B: "537,5 kkal",
+          C: "587,5 kkal",
+          D: "612,5 kkal"
+        },
+        kunci: "B",
+        pembahasan: "Nasi = 1,5 × 175 = 262,5 kkal. Ayam = 1 × 165 = 165 kkal. Jus = 110 kkal. Total = 262,5 + 165 + 110 = 537,5 kkal."
+      },
+      {
+        no: 16,
+        bab: "Bab 2",
+        indikator: "Jenis-jenis enzim pencernaan beserta fungsinya, serta HCl dan empedu",
+        pertanyaan: "Pasangan yang tepat antara enzim/zat pencernaan dengan fungsinya adalah ....",
+        opsi: {
+          A: "Pepsin – mengubah amilum menjadi maltosa",
+          B: "Lipase – mengemulsikan lemak menjadi butiran kecil",
+          C: "Asam klorida (HCl) – membunuh kuman penyakit dan mengaktifkan pepsinogen",
+          D: "Empedu – mencerna protein menjadi asam amino"
+        },
+        kunci: "C",
+        pembahasan: "HCl di lambung membunuh kuman dan mengaktifkan pepsinogen menjadi pepsin. Empedu mengemulsi lemak, sedangkan lipase mencerna lemak menjadi asam lemak dan gliserol."
+      },
+      {
+        no: 17,
+        bab: "Bab 2",
+        indikator: "Sumber, jenis, dan fungsi dari nutrisi makanan (karbohidrat, protein, dan lemak)",
+        pertanyaan: "Nutrisi makanan yang berfungsi sebagai zat pembangun sel-sel tubuh yang rusak, penyusun enzim dan hormon, serta banyak terkandung pada putih telur, ikan, dan kacang kedelai adalah ....",
+        opsi: {
+          A: "Karbohidrat",
+          B: "Protein",
+          C: "Lemak jenuh",
+          D: "Serat selulosa"
+        },
+        kunci: "B",
+        pembahasan: "Protein berperan utama sebagai zat pembangun, memperbaiki jaringan rusak, dan menyusun enzim serta antibodi."
+      },
+      {
+        no: 18,
+        bab: "Bab 2",
+        indikator: "Pencernaan mekanis dan kimiawi",
+        pertanyaan: "Proses pencernaan mekanis dan kimiawi secara bersamaan terjadi pada organ ....",
+        opsi: {
+          A: "Kerongkongan dan usus besar",
+          B: "Mulut dan lambung",
+          C: "Usus halus dan anus",
+          D: "Kerongkongan dan lambung"
+        },
+        kunci: "B",
+        pembahasan: "Di mulut terjadi pengunyahan gigi (mekanis) dan kerja enzim ptialin (kimiawi). Di lambung terjadi pengadukan otot lambung (mekanis) dan kerja enzim pepsin/renin/HCl (kimiawi)."
+      },
+      {
+        no: 19,
+        bab: "Bab 2",
+        indikator: "Fungsi komponen padat darah dan komponen cair darah (plasma darah)",
+        pertanyaan: "Komponen darah yang berupa cairan kekuningan (sekitar 55% volume darah) dan berfungsi mengangkut sari-sari makanan, hormon, serta zat sisa metabolisme adalah ....",
+        opsi: {
+          A: "Plasma darah",
+          B: "Eritrosit",
+          C: "Leukosit",
+          D: "Trombosit"
+        },
+        kunci: "A",
+        pembahasan: "Plasma darah adalah bagian cair darah yang mengangkut sari makanan, hormon, protein darah, dan sisa metabolisme."
+      },
+      {
+        no: 20,
+        bab: "Bab 2",
+        indikator: "Aliran darah pada peredaran darah kecil dan peredaran darah besar",
+        pertanyaan: "Urutan aliran darah pada sistem peredaran darah kecil yang benar adalah ....",
+        opsi: {
+          A: "Bilik kiri → Aorta → Seluruh tubuh → Serambi kanan",
+          B: "Bilik kanan → Arteri pulmonalis → Paru-paru → Vena pulmonalis → Serambi kiri",
+          C: "Serambi kanan → Vena pulmonalis → Paru-paru → Arteri pulmonalis → Bilik kiri",
+          D: "Bilik kiri → Arteri pulmonalis → Paru-paru → Vena cava → Serambi kanan"
+        },
+        kunci: "B",
+        pembahasan: "Peredaran darah kecil (jantung–paru-paru–jantung): Bilik kanan → arteri pulmonalis → paru-paru → vena pulmonalis → serambi kiri."
+      },
+      {
+        no: 21,
+        bab: "Bab 2",
+        indikator: "Komponen darah yang berperan dalam mekanisme pembekuan darah dan urutan prosesnya",
+        pertanyaan: "Ketika kulit terluka, trombosit pecah mengeluarkan enzim trombokinase. Selanjutnya trombokinase dengan bantuan ion kalsium dan vitamin K akan mengubah ....",
+        opsi: {
+          A: "fibrinogen menjadi benang-benang fibrin",
+          B: "protrombin menjadi trombin",
+          C: "hemoglobin menjadi oksihemoglobin",
+          D: "trombin menjadi protrombin"
+        },
+        kunci: "B",
+        pembahasan: "Urutan pembekuan darah: Trombosit pecah → trombokinase → mengubah protrombin menjadi trombin (dibantu Ca2+ dan Vit K) → trombin mengubah fibrinogen menjadi benang fibrin."
+      },
+      {
+        no: 22,
+        bab: "Bab 2",
+        indikator: "Memahami bagian jantung yang kaya oksigen dan karbon dioksida serta sistole/diastole",
+        pertanyaan: "Ruang jantung yang menerima darah kaya oksigen langsung dari paru-paru dan memompanya ke seluruh tubuh berturut-turut adalah ....",
+        opsi: {
+          A: "Serambi kanan dan bilik kanan",
+          B: "Serambi kiri dan bilik kiri",
+          C: "Bilik kanan dan serambi kiri",
+          D: "Serambi kanan dan bilik kiri"
+        },
+        kunci: "B",
+        pembahasan: "Jantung bagian kiri (serambi kiri dan bilik kiri) berisi darah kaya oksigen dari paru-paru untuk dipompa ke seluruh tubuh."
+      },
+      {
+        no: 23,
+        bab: "Bab 2",
+        indikator: "Fungsi bagian-bagian organ pernapasan",
+        pertanyaan: "Pertukaran gas oksigen (O2) dan karbon dioksida (CO2) secara difusi pada sistem pernapasan manusia berlangsung di bagian ....",
+        opsi: {
+          A: "Trakea",
+          B: "Bronkus",
+          C: "Alveolus",
+          D: "Laring"
+        },
+        kunci: "C",
+        pembahasan: "Alveolus memiliki dinding sangat tipis (selapis sel) dan kaya kapiler darah sehingga efektif untuk difusi gas O2 dan CO2."
+      },
+      {
+        no: 24,
+        bab: "Bab 2",
+        indikator: "Kapasitas vital paru-paru berdasarkan data volume udara pernapasan",
+        pertanyaan: "Diketahui data volume udara pernapasan seorang atlet:\n- Volume tidal = 500 mL\n- Volume cadangan inspirasi = 1.500 mL\n- Volume cadangan ekspirasi = 1.500 mL\n- Volume residu = 1.000 mL\nBesarnya kapasitas vital paru-paru atlet tersebut adalah ....",
+        opsi: {
+          A: "2.500 mL",
+          B: "3.000 mL",
+          C: "3.500 mL",
+          D: "4.500 mL"
+        },
+        kunci: "C",
+        pembahasan: "Kapasitas vital paru-paru = Volume tidal + Volume cadangan inspirasi + Volume cadangan ekspirasi = 500 + 1.500 + 1.500 = 3.500 mL."
+      },
+      {
+        no: 25,
+        bab: "Bab 2",
+        indikator: "Mekanisme inspirasi dan ekspirasi pada pernapasan dada dan pernapasan perut",
+        pertanyaan: "Pada mekanisme inspirasi pernapasan perut, peristiwa yang terjadi adalah ....",
+        opsi: {
+          A: "otot diafragma berelaksasi sehingga melengkung ke atas dan udara keluar",
+          B: "otot diafragma berkontraksi sehingga mendatar, volume rongga dada membesar, dan udara masuk",
+          C: "otot antartulang rusuk luar berelaksasi sehingga tulang rusuk turun",
+          D: "tekanan udara di dalam paru-paru lebih besar daripada tekanan udara luar"
+        },
+        kunci: "B",
+        pembahasan: "Inspirasi pernapasan perut terjadi saat otot diafragma berkontraksi (posisi mendatar), rongga dada membesar, tekanan udara paru mengecil, sehingga udara masuk."
+      },
+      {
+        no: 26,
+        bab: "Bab 2",
+        indikator: "Penyebab gangguan pernapasan berupa asfiksia",
+        pertanyaan: "Asfiksia merupakan gangguan pengangkutan oksigen ke jaringan tubuh yang dapat disebabkan oleh ....",
+        opsi: {
+          A: "peradangan pada selaput lendir rongga hidung akibat alergi debu",
+          B: "keracunan gas karbon monoksida (CO) yang mengikat hemoglobin lebih kuat daripada oksigen",
+          C: "infeksi bakteri Mycobacterium tuberculosis pada alveolus",
+          D: "penyempitan saluran bronkiolus akibat kontraksi otot polos"
+        },
+        kunci: "B",
+        pembahasan: "Asfiksia adalah gangguan pengangkutan oksigen ke jaringan tubuh, salah satunya akibat keracunan gas CO (karbon monoksida) atau tenggelam."
+      },
+      {
+        no: 27,
+        bab: "Bab 2",
+        indikator: "Organ ekskresi dan zat sisa metabolisme yang dikeluarkan",
+        pertanyaan: "Pasangan organ ekskresi manusia dan zat sisa metabolisme yang dihasilkannya secara tepat adalah ....",
+        opsi: {
+          A: "Ginjal – karbon dioksida dan uap air",
+          B: "Hati – cairan empedu (bilirubin) dan urea",
+          C: "Paru-paru – urine dan asam urat",
+          D: "Kulit – feses dan garam mineral"
+        },
+        kunci: "B",
+        pembahasan: "Hati menghasilkan cairan empedu (bilirubin) dan urea. Ginjal mengeluarkan urine; paru-paru mengeluarkan CO2 dan H2O; kulit mengeluarkan keringat."
+      },
+      {
+        no: 28,
+        bab: "Bab 2",
+        indikator: "Proses filtrasi, reabsorpsi, dan augmentasi pada pembentukan urine",
+        pertanyaan: "Tahapan pembentukan urine di nefron ginjal yang terjadi di glomerulus dan menghasilkan urine primer adalah ....",
+        opsi: {
+          A: "Filtrasi",
+          B: "Reabsorpsi",
+          C: "Augmentasi",
+          D: "Sekresi keringat"
+        },
+        kunci: "A",
+        pembahasan: "Filtrasi (penyaringan) berlangsung di glomerulus menghasilkan urine primer; reabsorpsi di tubulus proksimal menghasilkan urine sekunder; augmentasi di tubulus distal menghasilkan urine sesungguhnya."
+      },
+      {
+        no: 29,
+        bab: "Bab 3",
+        indikator: "Menghitung usaha total berdasarkan gaya-gaya yang bekerja pada benda",
+        pertanyaan: "Sebuah peti didorong ke kanan oleh Andi dengan gaya 120 N dan Budi ke kanan dengan gaya 80 N. Pada saat yang sama, Candra menahan peti ke arah kiri dengan gaya 50 N. Jika peti berpindah sejauh 4 meter ke kanan, usaha total yang bekerja pada peti adalah ....",
+        opsi: {
+          A: "400 J",
+          B: "600 J",
+          C: "800 J",
+          D: "1.000 J"
+        },
+        kunci: "B",
+        pembahasan: "Resultan gaya ΣF = 120 + 80 - 50 = 150 N ke kanan. Usaha W = ΣF × s = 150 × 4 = 600 Joule."
+      },
+      {
+        no: 30,
+        bab: "Bab 3",
+        indikator: "Menghitung usaha berdasarkan resultan gaya dan perpindahan",
+        pertanyaan: "Seorang siswa mendorong tembok kelas dengan gaya sebesar 250 N selama 10 menit, namun tembok tersebut tidak bergeser sama sekali. Besar usaha yang dilakukan siswa tersebut menurut fisika adalah ....",
+        opsi: {
+          A: "0 J",
+          B: "25 J",
+          C: "2.500 J",
+          D: "150.000 J"
+        },
+        kunci: "A",
+        pembahasan: "Karena perpindahan benda s = 0 m, maka usaha W = F × s = 250 × 0 = 0 Joule."
+      },
+      {
+        no: 31,
+        bab: "Bab 3",
+        indikator: "Menghitung daya berdasarkan energi listrik dan waktu pemakaian",
+        pertanyaan: "Sebuah mesin pompa air menggunakan energi listrik sebesar 36.000 Joule selama 2 menit pemakaian. Daya listrik pompa air tersebut adalah ....",
+        opsi: {
+          A: "180 Watt",
+          B: "300 Watt",
+          C: "600 Watt",
+          D: "18.000 Watt"
+        },
+        kunci: "B",
+        pembahasan: "Waktu t = 2 menit = 120 sekon. Daya P = W / t = 36.000 / 120 = 300 Watt."
+      },
+      {
+        no: 32,
+        bab: "Bab 3",
+        indikator: "Perubahan energi pada berbagai benda",
+        pertanyaan: "Perubahan bentuk energi yang terjadi pada baterai yang digunakan untuk menyalakan senter LED adalah ....",
+        opsi: {
+          A: "Energi listrik → energi kimia → energi cahaya",
+          B: "Energi kimia → energi listrik → energi cahaya dan kalor",
+          C: "Energi kinetik → energi listrik → energi cahaya",
+          D: "Energi potensial → energi kimia → energi listrik"
+        },
+        kunci: "B",
+        pembahasan: "Baterai menyimpan energi kimia yang diubah menjadi energi listrik, lalu lampu mengubahnya menjadi energi cahaya dan sedikit kalor."
+      },
+      {
+        no: 33,
+        bab: "Bab 3",
+        indikator: "Menghitung energi potensial",
+        pertanyaan: "Buah kelapa bermassa 2,5 kg menggantung pada pohonnya di ketinggian 8 meter dari permukaan tanah. Jika percepatan gravitasi bumi 10 m/s², energi potensial gravitasi buah kelapa tersebut adalah ....",
+        opsi: {
+          A: "20 J",
+          B: "100 J",
+          C: "200 J",
+          D: "400 J"
+        },
+        kunci: "C",
+        pembahasan: "Ep = m × g × h = 2,5 × 10 × 8 = 200 Joule."
+      },
+      {
+        no: 34,
+        bab: "Bab 3",
+        indikator: "Menganalisis data massa dan kecepatan untuk menentukan dua benda dengan energi kinetik sama",
+        pertanyaan: "Perhatikan data empat benda yang bergerak berikut:\n- Benda 1: massa 4 kg, kecepatan 4 m/s\n- Benda 2: massa 2 kg, kecepatan 4 m/s\n- Benda 3: massa 8 kg, kecepatan 2 m/s\n- Benda 4: massa 1 kg, kecepatan 8 m/s\nDua benda yang memiliki besar energi kinetik sama adalah ....",
+        opsi: {
+          A: "Benda 1 dan Benda 2",
+          B: "Benda 2 dan Benda 3",
+          C: "Benda 1 dan Benda 4",
+          D: "Benda 3 dan Benda 4"
+        },
+        kunci: "C",
+        pembahasan: "Ek1 = ½(4)(4²) = 32 J; Ek4 = ½(1)(8²) = 32 J. Jadi Benda 1 dan Benda 4 memiliki energi kinetik sama besar (32 J)."
+      },
+      {
+        no: 35,
+        bab: "Bab 3",
+        indikator: "Menghitung energi mekanik berdasarkan ketinggian, massa, dan kecepatan",
+        pertanyaan: "Sebuah bola bermassa 0,5 kg dilempar sehingga pada ketinggian 4 meter kecepatannya 6 m/s (g = 10 m/s²). Besar energi mekanik bola pada posisi tersebut adalah ....",
+        opsi: {
+          A: "9 J",
+          B: "20 J",
+          C: "29 J",
+          D: "38 J"
+        },
+        kunci: "C",
+        pembahasan: "Ep = m·g·h = 0,5 × 10 × 4 = 20 J. Ek = ½·m·v² = ½ × 0,5 × 6² = 9 J. Energi mekanik Em = Ep + Ek = 20 + 9 = 29 Joule."
+      },
+      {
+        no: 36,
+        bab: "Bab 4",
+        indikator: "Ketepatan pasangan alat dan jenis pengungkit",
+        pertanyaan: "Pasangan alat dan jenis pengungkit (tuas) yang paling tepat adalah ....",
+        opsi: {
+          A: "Gunting – pengungkit jenis II",
+          B: "Gerobak dorong beroda satu – pengungkit jenis II",
+          C: "Pinset – pengungkit jenis I",
+          D: "Pemecah kemiri – pengungkit jenis III"
+        },
+        kunci: "B",
+        pembahasan: "Jenis I (tumpu di tengah): gunting. Jenis II (beban di tengah): gerobak dorong satu roda, pemecah kemiri. Jenis III (kuasa di tengah): pinset, sekop."
+      },
+      {
+        no: 37,
+        bab: "Bab 4",
+        indikator: "Menghitung gaya minimum untuk mengangkat beban menggunakan tuas",
+        pertanyaan: "Sebuah batu seberat 600 N akan diungkit menggunakan tuas dengan panjang lengan beban 50 cm dan panjang lengan kuasa 150 cm. Gaya kuasa minimum yang diperlukan untuk mengangkat batu tersebut adalah ....",
+        opsi: {
+          A: "150 N",
+          B: "200 N",
+          C: "300 N",
+          D: "1.800 N"
+        },
+        kunci: "B",
+        pembahasan: "F × Lk = w × Lb → F × 150 = 600 × 50 → F = 30.000 / 150 = 200 N."
+      },
+      {
+        no: 38,
+        bab: "Bab 4",
+        indikator: "Menganalisis keuntungan mekanis, gaya kuasa, letak titik tumpu, dan pengaruh pergeseran titik tumpu pada tuas",
+        pertanyaan: "Saat mengungkit sebuah batu besar dengan linggis, agar gaya kuasa yang dikeluarkan semakin kecil dan keuntungan mekanis semakin besar, tindakan yang harus dilakukan adalah ....",
+        opsi: {
+          A: "menggeser titik tumpu mendekati batu (beban)",
+          B: "menggeser titik tumpu menjauhi batu (beban)",
+          C: "memegang ujung linggis lebih dekat ke titik tumpu",
+          D: "mengganti linggis dengan batang yang lebih pendek"
+        },
+        kunci: "A",
+        pembahasan: "Menggeser titik tumpu mendekati beban memperkecil lengan beban (Lb) dan memperbesar lengan kuasa (Lk), sehingga KM = Lk/Lb membesar dan gaya kuasa lebih ringan."
+      },
+      {
+        no: 39,
+        bab: "Bab 4",
+        indikator: "Keuntungan mekanis bidang miring dan analisis panjang bidang miring terhadap gaya, KM, dan usaha",
+        pertanyaan: "Sebuah peti dinaikkan ke atas bak truk setinggi 1,5 meter menggunakan papan bidang miring sepanjang 4,5 meter. Keuntungan mekanis bidang miring tersebut serta pengaruhnya jika papan diganti menjadi lebih panjang (6 meter) adalah ....",
+        opsi: {
+          A: "KM = 3; gaya dorong menjadi lebih kecil dan usaha tetap",
+          B: "KM = 3; gaya dorong menjadi lebih besar dan usaha bertambah",
+          C: "KM = 6,75; gaya dorong menjadi lebih kecil dan usaha berkurang",
+          D: "KM = 0,33; gaya dorong tetap dan usaha tetap"
+        },
+        kunci: "A",
+        pembahasan: "KM = s / h = 4,5 / 1,5 = 3. Jika papan diperpanjang (6 m), KM naik menjadi 4 sehingga gaya dorong lebih kecil, namun usaha total (W = m·g·h) tetap sama."
+      },
+      {
+        no: 40,
+        bab: "Bab 4",
+        indikator: "Menghitung keuntungan mekanis dan gaya tarik pada katrol bergerak",
+        pertanyaan: "Sebuah beban bermassa 40 kg (g = 10 m/s²) diangkat menggunakan sebuah katrol bergerak (katrol bebas) tunggal. Keuntungan mekanis dan gaya tarik minimum yang dibutuhkan adalah ....",
+        opsi: {
+          A: "KM = 1 dan F = 400 N",
+          B: "KM = 2 dan F = 200 N",
+          C: "KM = 2 dan F = 800 N",
+          D: "KM = 4 dan F = 100 N"
+        },
+        kunci: "B",
+        pembahasan: "Berat beban w = m × g = 40 × 10 = 400 N. Katrol bergerak tunggal memiliki KM = 2, sehingga gaya kuasa F = w / KM = 400 / 2 = 200 N."
+      }
+    ];
+
+    const container = document.getElementById("soalContainer");
+    const filterSelect = document.getElementById("filterMateri");
+    const toggleBtn = document.getElementById("toggleKunciBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const skorBadge = document.getElementById("skorBadge");
+
+    let showAllKunci = false;
+    let userAnswers = {};
+
+    function updateSkor() {
+      const total = bankSoal.length;
+      const terjawab = Object.keys(userAnswers).length;
+      let benar = 0;
+
+      for (const item of bankSoal) {
+        if (userAnswers[item.no] === item.kunci) benar++;
+      }
+
+      const nilai = ((benar / total) * 100).toFixed(1).replace(/\.0$/, "");
+      skorBadge.textContent = `Terjawab: ${terjawab}/${total} • Benar: ${benar} • Nilai: ${nilai}`;
+    }
+
+    function pilihJawaban(noSoal, opsiDipilih) {
+      userAnswers[noSoal] = opsiDipilih;
+      updateSkor();
+      renderSoal();
+    }
+
+    function renderSoal() {
+      const selectedBab = filterSelect.value;
+      const daftarSoal = selectedBab === "ALL"
+        ? bankSoal
+        : bankSoal.filter(s => s.bab === selectedBab);
+
+      container.innerHTML = daftarSoal.map(item => {
+        const jawabanUser = userAnswers[item.no];
+        const sudahDijawab = Boolean(jawabanUser);
+        const tampilPembahasan = showAllKunci || sudahDijawab;
+
+        const opsiHTML = Object.entries(item.opsi).map(([huruf, teks]) => {
+          const isSelected = jawabanUser === huruf;
+          const isCorrect = huruf === item.kunci;
+
+          let btnClass = "bg-slate-50 border-slate-200 text-slate-700 hover:bg-indigo-50 hover:border-indigo-300";
+          let badgeIcon = "";
+
+          if (tampilPembahasan) {
+            if (isCorrect) {
+              btnClass = "bg-emerald-50 border-emerald-500 text-emerald-900 font-semibold ring-1 ring-emerald-400";
+              badgeIcon = '<span class="text-emerald-600 font-bold ml-auto">✓</span>';
+            } else if (isSelected && !isCorrect) {
+              btnClass = "bg-rose-50 border-rose-500 text-rose-900 font-semibold ring-1 ring-rose-400";
+              badgeIcon = '<span class="text-rose-600 font-bold ml-auto">✗</span>';
+            }
+          }
+
+          return `
+            <button type="button" data-no="${item.no}" data-opsi="${huruf}"
+              class="opsi-btn w-full text-left flex items-start gap-2.5 p-3.5 rounded-xl border transition cursor-pointer ${btnClass}">
+              <span class="font-bold">${huruf}.</span>
+              <span class="flex-1">${teks}</span>
+              ${badgeIcon}
+            </button>
+          `;
+        }).join("");
+
+        return `
+          <article class="card-soal bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                Soal No. ${item.no} • ${item.bab}
+              </span>
+              <span class="text-[11px] text-slate-400 italic">${item.indikator}</span>
+            </div>
+
+            <p class="text-slate-800 text-sm sm:text-base leading-relaxed whitespace-pre-line mb-4 font-medium">${item.pertanyaan}</p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm">
+              ${opsiHTML}
+            </div>
+
+            ${tampilPembahasan ? `
+              <div class="mt-4 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs sm:text-sm text-amber-950">
+                <p class="font-bold ${sudahDijawab ? (jawabanUser === item.kunci ? 'text-emerald-700' : 'text-rose-700') : 'text-emerald-700'} mb-1">
+                  ${sudahDijawab
+                    ? (jawabanUser === item.kunci
+                        ? `✓ Jawaban Anda Benar (${item.kunci})`
+                        : `✗ Jawaban Anda Salah (${jawabanUser}) • Kunci Jawaban: ${item.kunci}`)
+                    : `✓ Kunci Jawaban: ${item.kunci}`}
+                </p>
+                <p><span class="font-semibold">Pembahasan:</span> ${item.pembahasan}</p>
+              </div>
+            ` : ""}
+          </article>
+        `;
+      }).join("");
+    }
+
+    // Event delegation agar setiap tombol pilihan A, B, C, D pasti merespons klik/tap
+    container.addEventListener("click", (e) => {
+      const btn = e.target.closest(".opsi-btn");
+      if (!btn) return;
+      const noSoal = Number(btn.getAttribute("data-no"));
+      const opsiDipilih = btn.getAttribute("data-opsi");
+      pilihJawaban(noSoal, opsiDipilih);
+    });
+
+    filterSelect.addEventListener("change", renderSoal);
+
+    toggleBtn.addEventListener("click", () => {
+      showAllKunci = !showAllKunci;
+      toggleBtn.textContent = showAllKunci ? "Sembunyikan Kunci" : "Tampilkan Semua Kunci";
+      toggleBtn.className = showAllKunci
+        ? "bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-semibold px-3 py-2 rounded-lg transition shadow"
+        : "bg-emerald-500 hover:bg-emerald-600 text-white text-xs sm:text-sm font-semibold px-3 py-2 rounded-lg transition shadow";
+      renderSoal();
+    });
+
+    resetBtn.addEventListener("click", () => {
+      userAnswers = {};
+      showAllKunci = false;
+      toggleBtn.textContent = "Tampilkan Semua Kunci";
+      toggleBtn.className = "bg-emerald-500 hover:bg-emerald-600 text-white text-xs sm:text-sm font-semibold px-3 py-2 rounded-lg transition shadow";
+      updateSkor();
+      renderSoal();
+    });
+
+    // Render awal saat halaman dibuka
+    renderSoal();
+  </script>
+</body>
+</html>
